@@ -29,7 +29,7 @@
         <dependency>
             <groupId>net.minestom</groupId>
             <artifactId>minestom</artifactId>
-            <version>2026.12.07b-26.3</version>
+            <version>2026.12.08a-26.4</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

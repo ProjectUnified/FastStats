@@ -17,11 +17,13 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-go@v6
         with:
-          python-version: '3.12'
+          go-version: stable
       - name: Install gitfile
-        run: pip install "git+https://github.com/ProjectUnified/GitFile.git"
+        run: |
+          go install github.com/ProjectUnified/GitFile/cmd/gitfile@main
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Generate sources from pinned upstream
         run: gitfile sync
       - name: Build

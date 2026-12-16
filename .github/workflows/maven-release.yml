@@ -37,11 +37,13 @@ jobs:
         with:
           myToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-go@v6
         with:
-          python-version: '3.12'
+          go-version: stable
       - name: Install gitfile
-        run: pip install "git+https://github.com/ProjectUnified/GitFile.git"
+        run: |
+          go install github.com/ProjectUnified/GitFile/cmd/gitfile@main
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6

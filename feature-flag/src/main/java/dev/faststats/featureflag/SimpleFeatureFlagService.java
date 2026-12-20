@@ -3,7 +3,6 @@ package dev.faststats.featureflag;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import dev.faststats.Attributes;
 import dev.faststats.SimpleContext;
@@ -181,7 +180,7 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
                 throw new IllegalStateException(String.format("Unexpected response status: %s (%s)", statusCode, body));
             }
 
-            final var json = JsonParser.parseString(body);
+            final var json = parseJson(body);
             final var value = getValue(flag, json);
             logger.info("Fetch returned body: %s (value: %s)", json, value);
             flag.setLastFetch(System.currentTimeMillis());

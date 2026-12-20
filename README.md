@@ -130,7 +130,7 @@ Artifacts are published to Maven Central under `io.github.projectunified`:
 </dependency>
 ```
 
-Gson is a required runtime dependency of `faststats-core` and is declared transitively.
+Gson is declared `provided`; the server or application supplies it at runtime.
 
 ## Quick Start
 
@@ -238,8 +238,8 @@ System properties override the configuration without modifying it:
 ## Differences from upstream
 
 - **Maven Central**: published as `io.github.projectunified:faststats-*` from a Maven reactor.
-  The module directories and public API are upstream's. Gson is a regular runtime dependency
-  instead of upstream's `compileOnlyApi`.
+  The module directories and public API are upstream's. Gson is a `provided` dependency, like
+  upstream's `compileOnlyApi`.
 - **Java 8 `core` / `config` / `bukkit`**: bytecode is downgraded by JvmDowngrader (see above).
 - **No JPMS**: `module-info.java` is removed from the generated sources, so the jars are
   classpath-only.

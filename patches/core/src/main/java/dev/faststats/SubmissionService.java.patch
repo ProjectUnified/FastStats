@@ -1,6 +1,6 @@
 --- a/core/src/main/java/dev/faststats/SubmissionService.java
 +++ b/core/src/main/java/dev/faststats/SubmissionService.java
-@@ -6,29 +6,24 @@ import dev.faststats.internal.Logger;
+@@ -6,29 +6,25 @@ import dev.faststats.internal.Logger;
  
  import java.io.ByteArrayOutputStream;
  import java.io.IOException;
@@ -28,6 +28,7 @@
 -            .build();
 +public abstract class SubmissionService {
 +    protected static final int TIMEOUT_MS = 3000;
++    private static final boolean STATIC_PARSER = hasStaticParser();
  
      protected final Logger logger;
      protected final SimpleContext context;
@@ -37,7 +38,7 @@
          this.context = context;
          this.logger = context.getLoggerFactory().getLogger(getClass());
      }
-@@ -51,26 +46,54 @@ abstract class SubmissionService {
+@@ -51,35 +47,78 @@ abstract class SubmissionService {
              final String submissionName
      ) {
          try {
@@ -107,7 +108,32 @@
          } catch (final Throwable t) {
              logger.error("Failed to submit %s", t, submissionName);
          }
-@@ -91,15 +114,7 @@ abstract class SubmissionService {
+         return false;
+     }
+ 
++    private static boolean hasStaticParser() {
++        try {
++            JsonParser.class.getDeclaredMethod("parseString", String.class);
++            return true;
++        } catch (final NoSuchMethodException e) {
++            return false;
++        }
++    }
++
++    @SuppressWarnings("deprecation")
++    protected static JsonElement parseJson(final String body) {
++        if (STATIC_PARSER) return JsonParser.parseString(body);
++        return new JsonParser().parse(body);
++    }
++
+     private boolean hasWarnings(final String body) {
+         try {
+-            final var json = JsonParser.parseString(body);
++            final var json = parseJson(body);
+             return json.isJsonObject() && json.getAsJsonObject().has("warnings");
+         } catch (final Throwable ignored) {
+             return false;
+@@ -91,15 +130,7 @@ abstract class SubmissionService {
          return Character.toUpperCase(value.charAt(0)) + value.substring(1);
      }
  
@@ -124,7 +150,7 @@
          if (statusCode >= 300 && statusCode < 400) {
              logger.warn("Received redirect response from %s server: %s (%s)", serverType(), statusCode, body);
          } else if (statusCode >= 400 && statusCode < 500) {
-@@ -119,16 +134,4 @@ abstract class SubmissionService {
+@@ -119,16 +150,4 @@ abstract class SubmissionService {
              return byteOutput.toByteArray();
          }
      }

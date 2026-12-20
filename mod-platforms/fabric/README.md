@@ -19,11 +19,11 @@ The Stonecutter versions are configured in [`stonecutter.properties.toml`](./sto
 and [`settings.gradle.kts`](./settings.gradle.kts). Artifacts are written to `versions/<minecraft>/build/libs/`:
 
 ```text
-io.github.projectunified:faststats-fabric:0.33.0.2+1.21.11
-io.github.projectunified:faststats-fabric:0.33.0.2+26.1.2
-io.github.projectunified:faststats-fabric:0.33.0.2+26.2
-io.github.projectunified:faststats-fabric:0.33.0.2+26.3
-io.github.projectunified:faststats-fabric:0.33.0.2+26.4
+io.github.projectunified:faststats-fabric:0.33.1+1.21.11
+io.github.projectunified:faststats-fabric:0.33.1+26.1.2
+io.github.projectunified:faststats-fabric:0.33.1+26.2
+io.github.projectunified:faststats-fabric:0.33.1+26.3
+io.github.projectunified:faststats-fabric:0.33.1+26.4
 ```
 
 ## Usage

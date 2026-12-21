@@ -25,7 +25,7 @@ import java.util.jar.JarOutputStream;
  * Converts records in a jar to final classes so JvmDowngrader does not need
  * the {@code java.lang.Record} runtime stub.
  *
- * <p>Usage: {@code java -jar faststats-record-converter.jar <input.jar>}</p>
+ * <p>Usage: {@code java -jar faststats-jar-processor.jar <input.jar>}</p>
  */
 public final class RecordConverter {
     private RecordConverter() {
@@ -33,7 +33,7 @@ public final class RecordConverter {
 
     public static void main(final String[] args) throws IOException {
         if (args.length < 1 || args.length > 2) {
-            System.err.println("Usage: java -jar record-converter.jar <input.jar> [classpath]");
+            System.err.println("Usage: java -jar faststats-jar-processor.jar <input.jar> [classpath]");
             System.exit(1);
         }
         final File inputFile = new File(args[0]);

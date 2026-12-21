@@ -34,7 +34,7 @@
     </developers>
 
     <modules>
-        <module>build-tools/record-converter</module>
+        <module>build-tools/jar-processor</module>
         <module>core</module>
         <module>config</module>
         <module>error-tracker</module>
@@ -263,7 +263,7 @@
                             <executable>${java.home}/bin/java</executable>
                             <arguments>
                                 <argument>-jar</argument>
-                                <argument>${project.basedir}/../build-tools/record-converter/target/faststats-record-converter-${project.version}.jar</argument>
+                                <argument>${project.basedir}/../build-tools/jar-processor/target/faststats-jar-processor-${project.version}.jar</argument>
                                 <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
                                 <argument>${faststats.downgrade.classpath}</argument>
                             </arguments>
@@ -291,6 +291,23 @@
                                 <argument>${project.build.directory}/${project.build.finalName}-downgraded.jar</argument>
                                 <argument>--classpath</argument>
                                 <argument>${faststats.downgrade.classpath}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>strip-jvmdg-annotations</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${faststats.downgrade.skip}</skip>
+                            <executable>${java.home}/bin/java</executable>
+                            <arguments>
+                                <argument>-cp</argument>
+                                <argument>${project.basedir}/../build-tools/jar-processor/target/faststats-jar-processor-${project.version}.jar</argument>
+                                <argument>io.github.projectunified.faststats.build.AnnotationStripper</argument>
+                                <argument>${project.build.directory}/${project.build.finalName}-downgraded.jar</argument>
                             </arguments>
                         </configuration>
                     </execution>

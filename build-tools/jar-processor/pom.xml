@@ -10,9 +10,9 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>faststats-record-converter</artifactId>
-    <name>FastStats Record Converter</name>
-    <description>Build tool that converts Java records to final classes before the JVM bytecode downgrade.</description>
+    <artifactId>faststats-jar-processor</artifactId>
+    <name>FastStats Jar Processor</name>
+    <description>Build tools that convert records and strip JvmDowngrader metadata annotations for the Java 8 artifacts.</description>
 
     <properties>
         <maven.deploy.skip>true</maven.deploy.skip>

@@ -7,7 +7,7 @@
 
 > [!IMPORTANT]
 > This is a breaking rewrite from the previous `0.x` reimplementation. The fork version follows upstream
-> (currently `0.33.1`): the artifacts expose upstream's `dev.faststats` API. See [Differences from upstream](#differences-from-upstream).
+> (currently `0.33.1.1`): the artifacts expose upstream's `dev.faststats` API. See [Differences from upstream](#differences-from-upstream).
 
 ## Modules
 
@@ -44,7 +44,7 @@ upstream checkout is `.upstream/` (both gitignored). [`materialize.sh`](./materi
 upstream modules, strips `module-info.java`, applies `overlays/` and splits the `attributes`,
 `error-tracker` and `feature-flag` sources out of upstream `core`. The fork-owned
 `mod-platforms/fabric` sources are checked in and are not regenerated. The fork version follows
-upstream (currently `0.33.1`); `fork 0.33.1 == upstream 0.33.1 + patches/`.
+upstream (currently `0.33.1.1`); `fork 0.33.1.1 == upstream 0.33.1 + patches/`.
 
 Prereqs: `git`, JDK 25, Maven, and `gitfile`. On Arch Linux build the package from the GitFile
 repository (`cd packaging/arch/gitfile && makepkg -si`); elsewhere install it with
@@ -66,7 +66,7 @@ The Fabric project is checked in. It is a small fork-owned Stonecutter wrapper a
 cd mod-platforms/fabric && ./gradlew build
 ```
 
-This builds `io.github.projectunified:faststats-fabric:0.33.1+<minecraft>` for the Stonecutter
+This builds `io.github.projectunified:faststats-fabric:0.33.1.1+<minecraft>` for the Stonecutter
 versions in [`stonecutter.properties.toml`](./mod-platforms/fabric/stonecutter.properties.toml).
 
 | Task | Command |
@@ -110,26 +110,26 @@ Artifacts are published to Maven Central under `io.github.projectunified`:
 <dependency>
     <groupId>io.github.projectunified</groupId>
     <artifactId>faststats-core</artifactId>
-    <version>0.33.1</version>
+    <version>0.33.1.1</version>
 </dependency>
 
 <!-- Optional features (separate from core) -->
 <dependency>
     <groupId>io.github.projectunified</groupId>
     <artifactId>faststats-error-tracker</artifactId>
-    <version>0.33.1</version>
+    <version>0.33.1.1</version>
 </dependency>
 <dependency>
     <groupId>io.github.projectunified</groupId>
     <artifactId>faststats-feature-flag</artifactId>
-    <version>0.33.1</version>
+    <version>0.33.1.1</version>
 </dependency>
 
 <!-- Server platforms -->
 <dependency>
     <groupId>io.github.projectunified</groupId>
     <artifactId>faststats-bukkit</artifactId>
-    <version>0.33.1</version>
+    <version>0.33.1.1</version>
 </dependency>
 ```
 

@@ -37,9 +37,21 @@ java {
     sourceCompatibility = requiredJava
 }
 
+publishing {
+    repositories {
+        maven {
+            name = "centralStaging"
+            url = uri(
+                providers.gradleProperty("faststatsCentralStaging")
+                    .getOrElse(rootProject.layout.buildDirectory.dir("central-staging").get().asFile.absolutePath)
+            )
+        }
+    }
+}
+
 mavenPublishing {
     publishToMavenCentral(automaticRelease = true, validateDeployment = DeploymentValidation.VALIDATED)
-    if (gradle.startParameter.taskNames.contains("publishToMavenCentral")) {
+    if (gradle.startParameter.taskNames.any { it.contains("ToCentralStagingRepository") || it.contains("ToMavenCentral") }) {
         signAllPublications()
     }
 

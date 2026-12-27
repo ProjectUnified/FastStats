@@ -38,7 +38,7 @@
 +            return TimeUnit.SECONDS.toMillis(Long.parseLong(property));
 +        } catch (final NumberFormatException ignored) {
 +        }
-+        return TimeUnit.SECONDS.toMillis(120L + ThreadLocalRandom.current().nextLong(60L));
++        return TimeUnit.SECONDS.toMillis(120L + ThreadLocalRandom.current().nextInt(60));
 +    }
  
      protected final Logger logger;

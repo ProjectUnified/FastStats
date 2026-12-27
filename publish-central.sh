@@ -36,7 +36,7 @@ for _ in $(seq 1 180); do
         "https://central.sonatype.com/api/v1/publisher/status?id=$DEPLOYMENT_ID")"
     STATE="$(printf '%s' "$STATUS" | sed -n 's/.*"deploymentState" *: *"\([^"]*\)".*/\1/p')"
     case "$STATE" in
-        PUBLISHED) echo "Central deployment published"; exit 0 ;;
+        PUBLISHING|PUBLISHED) echo "Central deployment accepted ($STATE)"; exit 0 ;;
         FAILED) echo "Central deployment failed: $STATUS" >&2; exit 1 ;;
     esac
     echo "Central deployment state: ${STATE:-unknown}"

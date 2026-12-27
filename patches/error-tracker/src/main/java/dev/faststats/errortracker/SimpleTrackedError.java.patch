@@ -1,10 +1,8 @@
 --- a/error-tracker/src/main/java/dev/faststats/errortracker/SimpleTrackedError.java
 +++ b/error-tracker/src/main/java/dev/faststats/errortracker/SimpleTrackedError.java
-@@ -1,7 +1,6 @@
+@@ -1,5 +1,6 @@
  package dev.faststats.errortracker;
  
--import dev.faststats.*;
--
 +import dev.faststats.Attributes;
  import org.jetbrains.annotations.Contract;
  import org.jspecify.annotations.Nullable;

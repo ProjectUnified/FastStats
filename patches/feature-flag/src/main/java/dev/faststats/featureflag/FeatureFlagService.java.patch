@@ -1,10 +1,8 @@
 --- a/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlagService.java
 +++ b/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlagService.java
-@@ -1,19 +1,22 @@
+@@ -1,17 +1,22 @@
  package dev.faststats.featureflag;
  
--import dev.faststats.*;
--
 +import dev.faststats.Attributes;
 +import dev.faststats.FastStatsService;
 +import dev.faststats.SimpleContext;
@@ -23,20 +21,11 @@
   * @since 0.24.0
   */
 -public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
-+public interface FeatureFlagService extends FastStatsService {
++public sealed interface FeatureFlagService extends FastStatsService permits SimpleFeatureFlagService {
      /**
       * Define a boolean feature flag.
       *
-@@ -108,7 +111,7 @@ public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
-      *
-      * @since 0.24.0
-      */
--    sealed interface Factory permits SimpleFeatureFlagService.Factory {
-+    interface Factory {
-         /**
-          * Sets the global targeting attributes for services created by this factory.
-          * <p>
-@@ -143,4 +146,32 @@ public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
+@@ -141,4 +146,32 @@ public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
          @Contract(value = " -> new", pure = true)
          FeatureFlagService create() throws IllegalArgumentException;
      }

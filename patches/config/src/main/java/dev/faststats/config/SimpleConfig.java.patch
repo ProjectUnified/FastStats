@@ -8,15 +8,17 @@
  import java.util.Properties;
  import java.util.UUID;
  import java.util.concurrent.atomic.AtomicBoolean;
-@@ -313,9 +314,9 @@ public final class SimpleConfig implements Config {
+@@ -312,10 +313,11 @@ public final class SimpleConfig implements Config {
+             final var split = ONBOARDING_MESSAGE.split("\n");
              for (final var s : split) if (s.length() > separatorLength) separatorLength = s.length();
  
++            final var separator = String.join("", Collections.nCopies(separatorLength, "-"));
              final var logger = loggerFactory.getLogger(getClass());
 -            logger.print(Logger.LogLevel.INFO, null, "-".repeat(separatorLength));
-+            logger.print(Logger.LogLevel.INFO, null, String.join("", Collections.nCopies(separatorLength, "-")));
++            logger.print(Logger.LogLevel.INFO, null, separator);
              for (final var s : split) logger.print(Logger.LogLevel.INFO, null, s);
 -            logger.print(Logger.LogLevel.INFO, null, "-".repeat(separatorLength));
-+            logger.print(Logger.LogLevel.INFO, null, String.join("", Collections.nCopies(separatorLength, "-")));
++            logger.print(Logger.LogLevel.INFO, null, separator);
  
              System.setProperty("faststats.first-run", "true");
              return false;

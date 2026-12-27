@@ -1,10 +1,8 @@
 --- a/error-tracker/src/main/java/dev/faststats/errortracker/ErrorTrackerService.java
 +++ b/error-tracker/src/main/java/dev/faststats/errortracker/ErrorTrackerService.java
-@@ -1,17 +1,20 @@
+@@ -1,15 +1,20 @@
  package dev.faststats.errortracker;
  
--import dev.faststats.*;
--
 +import dev.faststats.FastStatsService;
 +import dev.faststats.SimpleContext;
  import org.jetbrains.annotations.Contract;
@@ -21,11 +19,11 @@
   * @since 0.24.0
   */
 -public sealed interface ErrorTrackerService permits SimpleErrorTrackerService {
-+public interface ErrorTrackerService extends FastStatsService {
++public sealed interface ErrorTrackerService extends FastStatsService permits SimpleErrorTrackerService {
      /**
       * Returns the global/internal error tracker configured for this service.
       *
-@@ -33,4 +36,26 @@ public sealed interface ErrorTrackerService permits SimpleErrorTrackerService {
+@@ -31,4 +36,26 @@ public sealed interface ErrorTrackerService permits SimpleErrorTrackerService {
       */
      @Contract(value = "_ -> this", mutates = "this")
      ErrorTrackerService registerErrorTracker(ErrorTracker errorTracker);

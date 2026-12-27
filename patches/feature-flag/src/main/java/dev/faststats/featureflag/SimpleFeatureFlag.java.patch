@@ -1,10 +1,8 @@
 --- a/feature-flag/src/main/java/dev/faststats/featureflag/SimpleFeatureFlag.java
 +++ b/feature-flag/src/main/java/dev/faststats/featureflag/SimpleFeatureFlag.java
-@@ -1,7 +1,6 @@
+@@ -1,5 +1,6 @@
  package dev.faststats.featureflag;
  
--import dev.faststats.*;
--
 +import dev.faststats.Attributes;
  import org.jspecify.annotations.Nullable;
  

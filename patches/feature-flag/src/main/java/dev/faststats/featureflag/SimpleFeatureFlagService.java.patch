@@ -1,10 +1,6 @@
 --- a/feature-flag/src/main/java/dev/faststats/featureflag/SimpleFeatureFlagService.java
 +++ b/feature-flag/src/main/java/dev/faststats/featureflag/SimpleFeatureFlagService.java
-@@ -1,23 +1,29 @@
- package dev.faststats.featureflag;
- 
--import dev.faststats.*;
--
+@@ -3,19 +3,27 @@ package dev.faststats.featureflag;
  import com.google.gson.JsonElement;
  import com.google.gson.JsonObject;
  import com.google.gson.JsonParseException;
@@ -35,7 +31,7 @@
  final class SimpleFeatureFlagService extends SubmissionService implements FeatureFlagService {
      private static final Duration DEFAULT_TTL = Duration.ofMinutes(5);
      private static final String CHECK_PATH = "/v1/check";
-@@ -68,25 +74,89 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
+@@ -66,25 +74,62 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
      }
  
      private <T> CompletableFuture<T> sendOptRequest(final SimpleFeatureFlag<T> flag, final String path) {
@@ -56,37 +52,7 @@
 +            return future;
 +        }
 +        final JsonObject requestBody = createRequestBody(flag);
-+        return CompletableFuture.supplyAsync(() -> {
-+            try {
-+                final HttpURLConnection connection = (HttpURLConnection) url.resolve(path).toURL().openConnection();
-+                try {
-+                    connection.setRequestMethod("POST");
-+                    connection.setConnectTimeout(TIMEOUT_MS);
-+                    connection.setReadTimeout(TIMEOUT_MS);
-+                    connection.setUseCaches(false);
-+                    connection.setDoOutput(true);
-+                    connection.setRequestProperty("Content-Type", "application/json");
-+                    connection.setRequestProperty("Authorization", "Bearer " + context.getToken());
-+                    try (final OutputStream output = connection.getOutputStream()) {
-+                        output.write(requestBody.toString().getBytes(UTF_8));
-+                    }
-+                    final int statusCode = connection.getResponseCode();
-+                    final ByteArrayOutputStream bodyOutput = new ByteArrayOutputStream();
-+                    try (final InputStream input = statusCode >= 400 ? connection.getErrorStream() : connection.getInputStream()) {
-+                        if (input != null) {
-+                            final byte[] buffer = new byte[4096];
-+                            int read;
-+                            while ((read = input.read(buffer)) != -1) bodyOutput.write(buffer, 0, read);
-+                        }
-+                    }
-+                    return new AbstractMap.SimpleEntry<>(statusCode, new String(bodyOutput.toByteArray(), UTF_8).trim());
-+                } finally {
-+                    connection.disconnect();
-+                }
-+            } catch (final Exception e) {
-+                throw new CompletionException(e);
-+            }
-+        }).thenCompose(response -> {
++        return CompletableFuture.supplyAsync(() -> postJson(path, requestBody)).thenCompose(response -> {
 +            if (isSuccessful(response.getKey())) return fetch(flag);
 +            logUnsuccessfulResponse(response.getKey(), response.getValue());
 +            final CompletableFuture<T> failed = new CompletableFuture<>();
@@ -105,41 +71,44 @@
 -                .thenApply(response -> handleFetchResponse(flag, response));
 +        final JsonObject requestBody = createRequestBody(flag);
 +        logger.info("Fetching %s: %s", url.resolve(CHECK_PATH), requestBody.toString());
-+        return CompletableFuture.supplyAsync(() -> {
++        return CompletableFuture.supplyAsync(() -> postJson(CHECK_PATH, requestBody))
++                .thenApply(response -> handleFetchResponse(flag, response.getKey(), response.getValue()));
++    }
++
++    private Map.Entry<Integer, String> postJson(final String path, final JsonObject requestBody) {
++        try {
++            final HttpURLConnection connection = (HttpURLConnection) url.resolve(path).toURL().openConnection();
 +            try {
-+                final HttpURLConnection connection = (HttpURLConnection) url.resolve(CHECK_PATH).toURL().openConnection();
-+                try {
-+                    connection.setRequestMethod("POST");
-+                    connection.setConnectTimeout(TIMEOUT_MS);
-+                    connection.setReadTimeout(TIMEOUT_MS);
-+                    connection.setUseCaches(false);
-+                    connection.setDoOutput(true);
-+                    connection.setRequestProperty("Content-Type", "application/json");
-+                    connection.setRequestProperty("Authorization", "Bearer " + context.getToken());
-+                    try (final OutputStream output = connection.getOutputStream()) {
-+                        output.write(requestBody.toString().getBytes(UTF_8));
-+                    }
-+                    final int statusCode = connection.getResponseCode();
-+                    final ByteArrayOutputStream bodyOutput = new ByteArrayOutputStream();
-+                    try (final InputStream input = statusCode >= 400 ? connection.getErrorStream() : connection.getInputStream()) {
-+                        if (input != null) {
-+                            final byte[] buffer = new byte[4096];
-+                            int read;
-+                            while ((read = input.read(buffer)) != -1) bodyOutput.write(buffer, 0, read);
-+                        }
-+                    }
-+                    return handleFetchResponse(flag, statusCode, new String(bodyOutput.toByteArray(), UTF_8).trim());
-+                } finally {
-+                    connection.disconnect();
++                connection.setRequestMethod("POST");
++                connection.setConnectTimeout(TIMEOUT_MS);
++                connection.setReadTimeout(TIMEOUT_MS);
++                connection.setUseCaches(false);
++                connection.setDoOutput(true);
++                connection.setRequestProperty("Content-Type", "application/json");
++                connection.setRequestProperty("Authorization", "Bearer " + context.getToken());
++                try (final OutputStream output = connection.getOutputStream()) {
++                    output.write(requestBody.toString().getBytes(UTF_8));
 +                }
-+            } catch (final Exception e) {
-+                throw new CompletionException(e);
++                final int statusCode = connection.getResponseCode();
++                final ByteArrayOutputStream bodyOutput = new ByteArrayOutputStream();
++                try (final InputStream input = statusCode >= 400 ? connection.getErrorStream() : connection.getInputStream()) {
++                    if (input != null) {
++                        final byte[] buffer = new byte[4096];
++                        int read;
++                        while ((read = input.read(buffer)) != -1) bodyOutput.write(buffer, 0, read);
++                    }
++                }
++                return new AbstractMap.SimpleEntry<>(statusCode, new String(bodyOutput.toByteArray(), UTF_8).trim());
++            } finally {
++                connection.disconnect();
 +            }
-+        });
++        } catch (final Exception e) {
++            throw new CompletionException(e);
++        }
      }
  
      private JsonObject createRequestBody(final SimpleFeatureFlag<?> flag) {
-@@ -103,36 +173,22 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
+@@ -101,36 +146,22 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
          return requestBody;
      }
  
@@ -163,7 +132,7 @@
 -            if (!isSuccessful(response)) {
 -                logUnsuccessfulResponse(response);
 -                throw new IllegalStateException("Unexpected response status: %s (%s)".formatted(response.statusCode(), response.body()));
-+            if (statusCode < 200 || statusCode >= 300) {
++            if (!isSuccessful(statusCode)) {
 +                logUnsuccessfulResponse(statusCode, body);
 +                throw new IllegalStateException(String.format("Unexpected response status: %s (%s)", statusCode, body));
              }
@@ -185,7 +154,7 @@
          }
      }
  
-@@ -220,11 +276,28 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
+@@ -218,7 +249,8 @@ final class SimpleFeatureFlagService extends SubmissionService implements Featur
          return ttl;
      }
  
@@ -195,23 +164,3 @@
          fetchesInProgress.values().forEach(fetch -> fetch.cancel(true));
          fetchesInProgress.clear();
      }
- 
-+    private static boolean isSuccessful(final int statusCode) {
-+        return statusCode >= 200 && statusCode < 300;
-+    }
-+
-+    private void logUnsuccessfulResponse(final int statusCode, final String body) {
-+        if (statusCode >= 300 && statusCode < 400) {
-+            logger.warn("Received redirect response from %s server: %s (%s)", serverType(), statusCode, body);
-+        } else if (statusCode >= 400 && statusCode < 500) {
-+            logger.error("Submitted invalid request to %s server: %s (%s)", null, serverType(), statusCode, body);
-+        } else if (statusCode >= 500 && statusCode < 600) {
-+            logger.error("Received server error response from %s server: %s (%s)", null, serverType(), statusCode, body);
-+        } else {
-+            logger.warn("Received unexpected response from %s server: %s (%s)", serverType(), statusCode, body);
-+        }
-+    }
-+
-     @Override
-     protected String serverType() {
-         return "feature flag";

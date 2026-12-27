@@ -30,7 +30,7 @@ move_to_module() {
     module_dir="$2"
     file="$3"
     mkdir -p "$module_dir"
-    sed "s|^package dev\\.faststats;|package ${package};\n\nimport dev.faststats.*;|" \
+    sed "s|^package dev\\.faststats;|package ${package};|" \
         "$core_java/$file.java" > "$module_dir/$file.java"
     rm -f "$core_java/$file.java"
 }
@@ -49,6 +49,12 @@ rm -rf "$GITFILE_DEST/feature-flag/src/main"
 for file in FeatureFlag FeatureFlagService SimpleFeatureFlag SimpleFeatureFlagService; do
     move_to_module "dev.faststats.featureflag" "$flag_dir" "$file"
 done
+
+# Feature tests live in their own modules.
+rm -f "$GITFILE_DEST/core/src/test/java/dev/faststats/AnonymizationTest.java" \
+      "$GITFILE_DEST/core/src/test/java/dev/faststats/ErrorReportContextTest.java" \
+      "$GITFILE_DEST/core/src/test/java/dev/faststats/ErrorTrackerTest.java" \
+      "$GITFILE_DEST/core/src/test/java/dev/faststats/FeatureFlagTest.java"
 
 if [ -d "$GITFILE_ROOT/overlays" ]; then
     cp -a "$GITFILE_ROOT/overlays/." "$GITFILE_DEST/"

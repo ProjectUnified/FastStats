@@ -1,20 +1,9 @@
 --- a/error-tracker/src/main/java/dev/faststats/errortracker/ErrorTracker.java
 +++ b/error-tracker/src/main/java/dev/faststats/errortracker/ErrorTracker.java
-@@ -1,7 +1,6 @@
+@@ -1,5 +1,6 @@
  package dev.faststats.errortracker;
  
--import dev.faststats.*;
--
 +import dev.faststats.Attributes;
  import org.intellij.lang.annotations.RegExp;
  import org.jetbrains.annotations.Contract;
  import org.jspecify.annotations.Nullable;
-@@ -16,7 +15,7 @@ import java.util.regex.Pattern;
-  *
-  * @since 0.24.0
-  */
--public sealed interface ErrorTracker permits SimpleErrorTracker {
-+public interface ErrorTracker {
-     /**
-      * Creates a context-aware error tracker policy for the class loader of the calling class.
-      *

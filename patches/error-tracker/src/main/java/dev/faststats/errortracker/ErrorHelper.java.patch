@@ -1,10 +1,7 @@
 --- a/error-tracker/src/main/java/dev/faststats/errortracker/ErrorHelper.java
 +++ b/error-tracker/src/main/java/dev/faststats/errortracker/ErrorHelper.java
-@@ -1,14 +1,15 @@
- package dev.faststats.errortracker;
+@@ -2,11 +2,14 @@ package dev.faststats.errortracker;
  
--import dev.faststats.*;
--
  import com.google.gson.JsonArray;
  import com.google.gson.JsonObject;
 +import dev.faststats.Attributes;
@@ -18,14 +15,7 @@
  import java.util.IdentityHashMap;
  import java.util.List;
  import java.util.Locale;
-@@ -16,13 +17,14 @@ import java.util.Map;
- import java.util.Optional;
- import java.util.Set;
- import java.util.regex.Pattern;
-+import java.util.stream.Collectors;
- 
- final class ErrorHelper {
-     public static final int MAX_MESSAGE_LENGTH = 1000;
+@@ -20,7 +23,7 @@ final class ErrorHelper {
      public static final int MAX_FRAME_SIZE = 300;
      public static final int MAX_STACK_SIZE = 30;
  
@@ -34,22 +24,26 @@
      private static final List<Map.Entry<Pattern, String>> defaultAnonymizationEntries = defaultAnonymizationEntries();
  
      public static JsonObject compile(final TrackedError error, @Nullable final List<String> suppress,
-@@ -111,7 +113,7 @@ final class ErrorHelper {
-     private static List<String> collapseStackTrace(final StackTraceElement[] trace) {
-         final var lines = Arrays.stream(trace)
-                 .map(StackTraceElement::toString)
--                .toList();
-+                .collect(Collectors.toList());
+@@ -107,10 +110,8 @@ final class ErrorHelper {
+     }
  
+     private static List<String> collapseStackTrace(final StackTraceElement[] trace) {
+-        final var lines = Arrays.stream(trace)
+-                .map(StackTraceElement::toString)
+-                .toList();
+-
++        final var lines = new ArrayList<String>(trace.length);
++        for (final var element : trace) lines.add(element.toString());
          return collapseRepeatingPattern(lines);
      }
-@@ -156,16 +158,21 @@ final class ErrorHelper {
+ 
+@@ -154,16 +155,21 @@ final class ErrorHelper {
          return result;
      }
  
 -    private static final StackWalker STACK_WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 -
--    public static @Nullable ClassLoader callerClassLoader() {
+     public static @Nullable ClassLoader callerClassLoader() {
 -        return STACK_WALKER.walk(frames -> frames
 -                        .map(StackWalker.StackFrame::getDeclaringClass)
 -                        .filter(type -> type != ErrorHelper.class && type != ErrorTracker.class)
@@ -57,7 +51,6 @@
 -                        .findFirst())
 -                .orElse(ErrorTracker.class)
 -                .getClassLoader();
-+        public static @Nullable ClassLoader callerClassLoader() {
 +        try {
 +            final Class<?>[] context = new SecurityManager() {
 +                Class<?>[] get() {
@@ -75,7 +68,7 @@
      }
  
      public static boolean isSameLoader(@Nullable final Thread thread, final ClassLoader loader, final Throwable error) {
-@@ -196,7 +203,7 @@ final class ErrorHelper {
+@@ -194,7 +200,7 @@ final class ErrorHelper {
      private static boolean isRelatedContextLoader(@Nullable final ClassLoader contextLoader, final ClassLoader loader) {
          if (contextLoader == null) return true;
          if (contextLoader == ClassLoader.getSystemClassLoader()) return true;
@@ -84,7 +77,7 @@
          return isSameClassLoader(contextLoader, loader) || isSameClassLoader(loader, contextLoader);
      }
  
-@@ -252,14 +259,14 @@ final class ErrorHelper {
+@@ -250,14 +256,14 @@ final class ErrorHelper {
      }
  
      private static List<Map.Entry<Pattern, String>> defaultAnonymizationEntries() {

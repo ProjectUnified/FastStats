@@ -96,7 +96,7 @@
 +                }
 +                final String body = new String(bodyOutput.toByteArray(), UTF_8).trim();
 +
-+                if (statusCode >= 200 && statusCode < 300) {
++                if (isSuccessful(statusCode)) {
 +                    final boolean warnings = hasWarnings(body);
 +                    final Logger.LogLevel level = warnings ? Logger.LogLevel.WARN : Logger.LogLevel.INFO;
 +                    logger.debug(level, "%s submitted successfully with status code: %s (%s)", null,
@@ -144,24 +144,25 @@
              return json.isJsonObject() && json.getAsJsonObject().has("warnings");
          } catch (final Throwable ignored) {
              return false;
-@@ -91,15 +141,7 @@ abstract class SubmissionService {
+@@ -91,15 +141,11 @@ abstract class SubmissionService {
          return Character.toUpperCase(value.charAt(0)) + value.substring(1);
      }
  
 -    protected static boolean isSuccessful(final HttpResponse<?> response) {
 -        final var statusCode = response.statusCode();
--        return statusCode >= 200 && statusCode < 300;
--    }
--
++    protected static boolean isSuccessful(final int statusCode) {
+         return statusCode >= 200 && statusCode < 300;
+     }
+ 
 -    protected void logUnsuccessfulResponse(final HttpResponse<?> response) {
 -        final var statusCode = response.statusCode();
 -        final var body = response.body();
 -
-+    private void logUnsuccessfulResponse(final int statusCode, final String body) {
++    protected void logUnsuccessfulResponse(final int statusCode, final String body) {
          if (statusCode >= 300 && statusCode < 400) {
              logger.warn("Received redirect response from %s server: %s (%s)", serverType(), statusCode, body);
          } else if (statusCode >= 400 && statusCode < 500) {
-@@ -119,16 +161,4 @@ abstract class SubmissionService {
+@@ -119,16 +165,4 @@ abstract class SubmissionService {
              return byteOutput.toByteArray();
          }
      }

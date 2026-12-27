@@ -10,6 +10,7 @@ NAME="${2:?usage: publish-central.sh <staging-dir> <deployment-name>}"
 STAGING="$(cd "$STAGING" && pwd)"
 BUNDLE="$(dirname "$STAGING")/central-bundle.zip"
 AUTH="$(printf '%s:%s' "$MAVEN_USERNAME" "$MAVEN_PASSWORD" | base64 -w0)"
+NAME_ENCODED="${NAME// /%20}"
 
 # Remove repository-only metadata and generate any missing checksums (Maven writes them, Gradle may not).
 find "$STAGING" \( -name 'maven-metadata*.xml' -o -name '_remote.repositories' -o -name '.locks' \) -exec rm -rf {} +
@@ -26,7 +27,7 @@ DEPLOYMENT_ID="$(
     curl -fsS --request POST \
         --header "Authorization: Bearer $AUTH" \
         --form "bundle=@$BUNDLE" \
-        "https://central.sonatype.com/api/v1/publisher/upload?name=$NAME&publishingType=AUTOMATIC"
+        "https://central.sonatype.com/api/v1/publisher/upload?name=$NAME_ENCODED&publishingType=AUTOMATIC"
 )"
 echo "Central deployment: $DEPLOYMENT_ID"
 

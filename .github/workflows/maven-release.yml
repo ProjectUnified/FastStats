@@ -75,7 +75,7 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_SECRET_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
       - name: Upload Central bundle
-        run: ./publish-central.sh target/central-staging "${{ github.ref_name }}"
+        run: ./publish-central.sh target/central-staging "${{ github.event.repository.name }} ${{ github.ref_name }}"
         env:
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}

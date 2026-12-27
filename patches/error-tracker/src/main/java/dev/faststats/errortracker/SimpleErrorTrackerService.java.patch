@@ -1,0 +1,75 @@
+--- a/error-tracker/src/main/java/dev/faststats/errortracker/SimpleErrorTrackerService.java
++++ b/error-tracker/src/main/java/dev/faststats/errortracker/SimpleErrorTrackerService.java
+@@ -1,9 +1,9 @@
+ package dev.faststats.errortracker;
+ 
+-import dev.faststats.*;
+-
+ import com.google.gson.JsonArray;
+ import com.google.gson.JsonObject;
++import dev.faststats.SimpleContext;
++import dev.faststats.SubmissionService;
+ import org.jetbrains.annotations.VisibleForTesting;
+ import org.jspecify.annotations.Nullable;
+ 
+@@ -76,7 +76,11 @@ final class SimpleErrorTrackerService extends SubmissionService implements Error
+     }
+ 
+     private void submit() {
+-        if (!context.isSubmitting() || !context.getConfig().errorTracking()) return;
++        submit(true);
++    }
++
++    private void submit(final boolean checkSubmitting) {
++        if ((checkSubmitting && !context.isSubmitting()) || !context.getConfig().errorTracking()) return;
+         try {
+             final var data = createData();
+             if (data == null) return;
+@@ -102,7 +106,7 @@ final class SimpleErrorTrackerService extends SubmissionService implements Error
+ 
+         final var defaultContext = new JsonObject();
+         context.appendPlatformData(defaultContext);
+-        context.metrics().ifPresent(metrics -> ((SimpleMetrics) metrics).appendCustomData(defaultContext));
++        context.appendCustomMetrics(defaultContext);
+         globalErrorTracker.getAttributes().forEachPrimitive(defaultContext::add);
+         data.add("context", defaultContext);
+ 
+@@ -118,9 +122,14 @@ final class SimpleErrorTrackerService extends SubmissionService implements Error
+         errorTrackers.forEach(SimpleErrorTracker::clear);
+     }
+ 
+-    void startErrorSubmission() {
++    @Override
++    public void onStart() {
++        startErrorSubmission();
++    }
++
++    private void startErrorSubmission() {
+         logger.info("Starting errors submission task");
+-        final var initialDelay = TimeUnit.SECONDS.toMillis(Long.getLong("faststats.initial-delay", 30));
++        final var initialDelay = initialSubmissionDelayMillis();
+         final var period = TimeUnit.MINUTES.toMillis(30);
+         context.scheduleAtFixedRate(this::submit, initialDelay, period, TimeUnit.MILLISECONDS);
+     }
+@@ -130,8 +139,18 @@ final class SimpleErrorTrackerService extends SubmissionService implements Error
+         return "error";
+     }
+ 
+-    public void shutdown() {
+-        submit();
+-        clear();
++    @Override
++    public void onShutdown() {
++        if (!context.isSubmitting() || !context.getConfig().errorTracking()) {
++            clear();
++            return;
++        }
++        context.executeAsync(() -> {
++            try {
++                submit(false);
++            } finally {
++                clear();
++            }
++        });
+     }
+ }

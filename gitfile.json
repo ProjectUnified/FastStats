@@ -4,18 +4,20 @@
   "patches": "patches",
   "baselineDir": ".vanilla",
   "upstreamDir": ".upstream",
-  "modules": [
-    "core",
-    "config",
-    "bukkit",
-    "bungeecord",
-    "hytale",
-    "minestom",
-    "nukkit",
-    "sponge",
-    "velocity"
+  "paths": [
+    "core/src",
+    "attributes/src",
+    "error-tracker/src/main",
+    "feature-flag/src/main",
+    "config/src",
+    "bukkit/src",
+    "bungeecord/src",
+    "hytale/src",
+    "minestom/src",
+    "nukkit/src",
+    "sponge/src",
+    "velocity/src"
   ],
-  "delete": ["*/src/**/module-info.java"],
-  "overlays": "overlays",
+  "materialize": "sh materialize.sh",
   "exportFile": "faststats-fork.patch"
 }

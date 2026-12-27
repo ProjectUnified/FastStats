@@ -8,7 +8,7 @@
  import java.util.HashSet;
  import java.util.Set;
  import java.util.concurrent.TimeUnit;
-@@ -27,7 +28,7 @@ public final class SimpleMetrics extends SubmissionService implements Metrics {
+@@ -27,14 +28,14 @@ public final class SimpleMetrics extends SubmissionService implements Metrics {
      @Contract(mutates = "io")
      private SimpleMetrics(final Factory factory) {
          super(factory.context);
@@ -17,6 +17,14 @@
          this.flush = factory.flush;
      }
  
+     @Async.Schedule
+     void startSubmitting() {
+         logger.info("Starting metrics submission task");
+-        final var initialDelay = TimeUnit.SECONDS.toMillis(Long.getLong("faststats.initial-delay", 30));
++        final var initialDelay = initialSubmissionDelayMillis();
+         final var period = TimeUnit.MINUTES.toMillis(30);
+         context.scheduleAtFixedRate(this::submit, initialDelay, period, TimeUnit.MILLISECONDS);
+     }
 @@ -70,7 +71,7 @@ public final class SimpleMetrics extends SubmissionService implements Metrics {
                  });
              } catch (final Throwable t) {
@@ -26,3 +34,25 @@
              }
          });
      }
+@@ -90,12 +91,15 @@ public final class SimpleMetrics extends SubmissionService implements Metrics {
+     }
+ 
+     void shutdown() {
+-        try {
+-            logger.info("Shutting down metrics submission");
+-            submit();
+-        } catch (final Throwable t) {
+-            logger.error("Failed to submit metrics on shutdown", t);
+-        }
++        if (!context.isSubmitting() || !context.getConfig().submitMetrics()) return;
++        context.executeAsync(() -> {
++            try {
++                logger.info("Shutting down metrics submission");
++                if (submit(url, createData(), "metrics") && flush != null) flush.run();
++            } catch (final Throwable t) {
++                logger.error("Failed to submit metrics on shutdown", t);
++            }
++        });
+     }
+ 
+     @Contract(pure = true)

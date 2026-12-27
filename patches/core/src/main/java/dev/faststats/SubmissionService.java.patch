@@ -1,6 +1,6 @@
 --- a/core/src/main/java/dev/faststats/SubmissionService.java
 +++ b/core/src/main/java/dev/faststats/SubmissionService.java
-@@ -6,29 +6,25 @@ import dev.faststats.internal.Logger;
+@@ -6,29 +6,36 @@ import dev.faststats.internal.Logger;
  
  import java.io.ByteArrayOutputStream;
  import java.io.IOException;
@@ -16,6 +16,8 @@
 -import java.net.http.HttpRequest;
 -import java.net.http.HttpResponse;
 -import java.time.Duration;
++import java.util.concurrent.ThreadLocalRandom;
++import java.util.concurrent.TimeUnit;
  import java.util.zip.GZIPOutputStream;
  
  import static java.nio.charset.StandardCharsets.UTF_8;
@@ -29,6 +31,15 @@
 +public abstract class SubmissionService {
 +    protected static final int TIMEOUT_MS = 3000;
 +    private static final boolean STATIC_PARSER = hasStaticParser();
++
++    protected static long initialSubmissionDelayMillis() {
++        final var property = System.getProperty("faststats.initial-delay");
++        if (property != null) try {
++            return TimeUnit.SECONDS.toMillis(Long.parseLong(property));
++        } catch (final NumberFormatException ignored) {
++        }
++        return TimeUnit.SECONDS.toMillis(120L + ThreadLocalRandom.current().nextLong(60L));
++    }
  
      protected final Logger logger;
      protected final SimpleContext context;
@@ -38,7 +49,7 @@
          this.context = context;
          this.logger = context.getLoggerFactory().getLogger(getClass());
      }
-@@ -51,35 +47,78 @@ abstract class SubmissionService {
+@@ -51,35 +58,78 @@ abstract class SubmissionService {
              final String submissionName
      ) {
          try {
@@ -133,7 +144,7 @@
              return json.isJsonObject() && json.getAsJsonObject().has("warnings");
          } catch (final Throwable ignored) {
              return false;
-@@ -91,15 +130,7 @@ abstract class SubmissionService {
+@@ -91,15 +141,7 @@ abstract class SubmissionService {
          return Character.toUpperCase(value.charAt(0)) + value.substring(1);
      }
  
@@ -150,7 +161,7 @@
          if (statusCode >= 300 && statusCode < 400) {
              logger.warn("Received redirect response from %s server: %s (%s)", serverType(), statusCode, body);
          } else if (statusCode >= 400 && statusCode < 500) {
-@@ -119,16 +150,4 @@ abstract class SubmissionService {
+@@ -119,16 +161,4 @@ abstract class SubmissionService {
              return byteOutput.toByteArray();
          }
      }

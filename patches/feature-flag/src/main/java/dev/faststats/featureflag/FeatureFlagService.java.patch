@@ -1,0 +1,71 @@
+--- a/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlagService.java
++++ b/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlagService.java
+@@ -1,19 +1,22 @@
+ package dev.faststats.featureflag;
+ 
+-import dev.faststats.*;
+-
++import dev.faststats.Attributes;
++import dev.faststats.FastStatsService;
++import dev.faststats.SimpleContext;
+ import org.jetbrains.annotations.Contract;
+ 
+ import java.time.Duration;
++import java.util.function.Function;
+ 
+ /**
+  * A service for managing feature flags.
+  * <p>
+- * Use {@link FastStatsContext#featureFlagService()} to access the context service instance.
++ * Attach it with {@code contextBuilder.service(FeatureFlagService.create())}
++ * and read it back with {@code context.service(FeatureFlagService.class)}.
+  *
+  * @since 0.24.0
+  */
+-public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
++public interface FeatureFlagService extends FastStatsService {
+     /**
+      * Define a boolean feature flag.
+      *
+@@ -108,7 +111,7 @@ public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
+      *
+      * @since 0.24.0
+      */
+-    sealed interface Factory permits SimpleFeatureFlagService.Factory {
++    interface Factory {
+         /**
+          * Sets the global targeting attributes for services created by this factory.
+          * <p>
+@@ -143,4 +146,32 @@ public sealed interface FeatureFlagService permits SimpleFeatureFlagService {
+         @Contract(value = " -> new", pure = true)
+         FeatureFlagService create() throws IllegalArgumentException;
+     }
++
++    /**
++     * Creates a factory for a feature flag service with the default attributes and TTL.
++     *
++     * @return a service factory for {@link dev.faststats.FastStatsContext.Builder#service(Function)}
++     * @since 0.33.0
++     */
++    @Contract(value = " -> new", pure = true)
++    static Function<SimpleContext, FeatureFlagService> create() {
++        return context -> new SimpleFeatureFlagService.Factory(context).create();
++    }
++
++    /**
++     * Creates a factory for a feature flag service.
++     *
++     * @param attributes the global targeting attributes
++     * @param ttl        the cache time-to-live
++     * @return a service factory for {@link dev.faststats.FastStatsContext.Builder#service(Function)}
++     * @throws IllegalArgumentException if the TTL is negative
++     * @since 0.33.0
++     */
++    @Contract(value = "_, _ -> new", pure = true)
++    static Function<SimpleContext, FeatureFlagService> create(final Attributes attributes, final Duration ttl) {
++        return context -> new SimpleFeatureFlagService.Factory(context)
++                .attributes(attributes)
++                .ttl(ttl)
++                .create();
++    }
+ }

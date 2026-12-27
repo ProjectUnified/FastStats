@@ -36,6 +36,7 @@
     <modules>
         <module>build-tools/jar-processor</module>
         <module>core</module>
+        <module>attributes</module>
         <module>config</module>
         <module>error-tracker</module>
         <module>feature-flag</module>
@@ -83,6 +84,11 @@
             <dependency>
                 <groupId>io.github.projectunified</groupId>
                 <artifactId>faststats-config</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.projectunified</groupId>
+                <artifactId>faststats-attributes</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

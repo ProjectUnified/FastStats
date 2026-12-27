@@ -1,0 +1,25 @@
+--- a/error-tracker/src/main/java/dev/faststats/errortracker/SimpleErrorTracker.java
++++ b/error-tracker/src/main/java/dev/faststats/errortracker/SimpleErrorTracker.java
+@@ -1,11 +1,11 @@
+ package dev.faststats.errortracker;
+ 
+-import dev.faststats.*;
+-
+ import com.google.gson.JsonArray;
++import dev.faststats.Attributes;
+ import org.jetbrains.annotations.VisibleForTesting;
+ import org.jspecify.annotations.Nullable;
+ 
++import java.util.AbstractMap;
+ import java.util.Collections;
+ import java.util.IdentityHashMap;
+ import java.util.List;
+@@ -98,7 +98,7 @@ final class SimpleErrorTracker implements ErrorTracker {
+ 
+     @Override
+     public ErrorTracker anonymize(final Pattern pattern, final String replacement) {
+-        anonymizationEntries.add(Map.entry(pattern, replacement));
++        anonymizationEntries.add(new AbstractMap.SimpleImmutableEntry<>(pattern, replacement));
+         return this;
+     }
+ 

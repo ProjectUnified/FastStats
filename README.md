@@ -11,12 +11,13 @@
 
 ## Modules
 
-The modules mirror upstream, minus the mod-loader and onboarding modules, plus two fork-owned
+The modules mirror upstream, minus the mod-loader and onboarding modules, plus fork-owned
 modules that upstream keeps inside core:
 
 | Module | Maven artifact | Target |
 |---|---|---|
 | `core` | `io.github.projectunified:faststats-core` | Java 8 |
+| `attributes` | `io.github.projectunified:faststats-attributes` | Java 8 |
 | `config` | `io.github.projectunified:faststats-config` | Java 8 |
 | `error-tracker` | `io.github.projectunified:faststats-error-tracker` | Java 8 |
 | `feature-flag` | `io.github.projectunified:faststats-feature-flag` | Java 8 |
@@ -39,8 +40,10 @@ No upstream `src/` tree is checked in. Module sources are generated from the pin
 [`upstream.ref`](./upstream.ref) and copied into the matching Maven modules, then patched with
 [GitFile](https://github.com/ProjectUnified/GitFile): one patch per file under `patches/`, mirroring
 the module tree (no series, no apply order). The pristine baseline is `.vanilla/` and the pinned
-upstream checkout is `.upstream/` (both gitignored). The fork-owned `error-tracker`, `feature-flag`
-and `mod-platforms/fabric` sources are checked in and are not regenerated. The fork version follows
+upstream checkout is `.upstream/` (both gitignored). [`materialize.sh`](./materialize.sh) copies the
+upstream modules, strips `module-info.java`, applies `overlays/` and splits the `attributes`,
+`error-tracker` and `feature-flag` sources out of upstream `core`. The fork-owned
+`mod-platforms/fabric` sources are checked in and are not regenerated. The fork version follows
 upstream (currently `0.33.1`); `fork 0.33.1 == upstream 0.33.1 + patches/`.
 
 Prereqs: `git`, JDK 25, Maven, and `gitfile`. On Arch Linux build the package from the GitFile
@@ -230,7 +233,7 @@ System properties override the configuration without modifying it:
 | `-Dfaststats.enabled=false` | Disables all FastStats features |
 | `-Dfaststats.debug=true` | Forces debug logging |
 | `-Dfaststats.first-run` | Set by the first start to defer submission until the next restart |
-| `-Dfaststats.initial-delay=<seconds>` | Delay before the first submission, default `30` |
+| `-Dfaststats.initial-delay=<seconds>` | Delay before the first submission, default `120` plus up to 60 s jitter |
 | `-Dfaststats.metrics-server=<url>` | Overrides the metrics server |
 | `-Dfaststats.error-tracker-server=<url>` | Overrides the error submission endpoint |
 | `-Dfaststats.flags-server=<url>` | Overrides the feature flag server |
@@ -240,13 +243,14 @@ System properties override the configuration without modifying it:
 - **Maven Central**: published as `io.github.projectunified:faststats-*` from a Maven reactor.
   The module directories and public API are upstream's. Gson is a `provided` dependency, like
   upstream's `compileOnlyApi`.
-- **Java 8 `core` / `config` / `bukkit`**: bytecode is downgraded by JvmDowngrader (see above).
+- **Java 8 `core` / `attributes` / `config` / `bukkit`**: bytecode is downgraded by JvmDowngrader (see above).
 - **No JPMS**: `module-info.java` is removed from the generated sources, so the jars are
   classpath-only.
 - **Separate error tracker and feature flags**: the implementations are fork-owned modules
   (`faststats-error-tracker`, `faststats-feature-flag`) attached through the generic
   `FastStatsContext.Builder#service(...)` / `FastStatsContext#service(Class)` API. Core no longer
-  contains those classes.
+  contains those classes. `Attributes` is also a fork-owned module (`faststats-attributes`) so
+  metrics-only users do not pull it in.
 - **Mod platforms**: `fabric` is a separate Stonecutter Gradle project in
   `mod-platforms/fabric` with a small fork-owned wrapper (no compatibility layer); `forge`,
   `neoforge` and `onboarding` are not included for now.

@@ -1,0 +1,19 @@
+--- a/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlag.java
++++ b/feature-flag/src/main/java/dev/faststats/featureflag/FeatureFlag.java
+@@ -1,7 +1,5 @@
+ package dev.faststats.featureflag;
+ 
+-import dev.faststats.*;
+-
+ import org.jetbrains.annotations.Contract;
+ 
+ import java.time.Instant;
+@@ -17,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
+  * @param <T> the flag value type
+  * @since 0.24.0
+  */
+-public sealed interface FeatureFlag<T> permits SimpleFeatureFlag {
++public interface FeatureFlag<T> {
+     /**
+      * Get the flag identifier.
+      *

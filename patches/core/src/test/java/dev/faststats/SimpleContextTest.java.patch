@@ -1,14 +1,18 @@
 --- a/core/src/test/java/dev/faststats/SimpleContextTest.java
 +++ b/core/src/test/java/dev/faststats/SimpleContextTest.java
-@@ -3,7 +3,6 @@ package dev.faststats;
+@@ -3,9 +3,10 @@ package dev.faststats;
  import org.junit.jupiter.api.Test;
  
  import java.util.UUID;
 -import java.util.concurrent.ExecutionException;
++import java.util.concurrent.CountDownLatch;
  import java.util.concurrent.TimeUnit;
  import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
  
-@@ -25,8 +24,8 @@ public final class SimpleContextTest {
+ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+@@ -25,8 +26,8 @@ public final class SimpleContextTest {
          assertDoesNotThrow(() -> new MockContext.Factory()
                  .allFeaturesDisabled()
                  .metrics(Metrics.Factory::create)
@@ -19,7 +23,7 @@
                  .create()
          );
      }
-@@ -35,30 +34,16 @@ public final class SimpleContextTest {
+@@ -35,30 +36,16 @@ public final class SimpleContextTest {
      public void firstRunAttachesServicesWithoutSubmitting() {
          final var context = new MockContext.Factory()
                  .metrics(Metrics.Factory::create)
@@ -53,7 +57,7 @@
      @Test
      public void submissionCanBeStartedAndStopped() {
          final var context = new MockContext.Factory()
-@@ -88,13 +73,12 @@ public final class SimpleContextTest {
+@@ -88,13 +75,12 @@ public final class SimpleContextTest {
      public void repeatedRunDoesAttachServices() {
          final var context = new MockContext.Factory()
                  .metrics(Metrics.Factory::create)
@@ -70,7 +74,7 @@
          assertTrue(context.isSubmitting());
      }
  
-@@ -147,7 +131,13 @@ public final class SimpleContextTest {
+@@ -147,7 +133,13 @@ public final class SimpleContextTest {
                  .config(config(UUID.randomUUID(), true))
                  .projectName("Mock")
                  .token("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
@@ -85,3 +89,45 @@
                  .metrics(Metrics.Factory::create)
                  .scheduler((task, initialDelay, period, unit) -> {
                      // the error task is scheduled first, the metrics task is rejected
+@@ -162,6 +154,41 @@ public final class SimpleContextTest {
+         context.shutdown();
+     }
+ 
++    @Test
++    public void scheduledTasksRunOffPlatformScheduler() throws Exception {
++        final var ran = new CountDownLatch(1);
++        final var threadName = new AtomicReference<String>();
++        final var context = new SimpleContext.Builder("test")
++                .loggerFactory(new dev.faststats.internal.PlatformLoggerFactory((level, throwable, message) -> {
++                }))
++                .config(config(UUID.randomUUID(), true))
++                .projectName("Mock")
++                .token("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
++                .service(ctx -> new FastStatsService() {
++                    @Override
++                    public void onStart() {
++                        ctx.scheduleAtFixedRate(() -> {
++                            threadName.set(Thread.currentThread().getName());
++                            ran.countDown();
++                        }, 0, 1, TimeUnit.SECONDS);
++                    }
++                })
++                .scheduler((task, initialDelay, period, unit) -> {
++                    task.run();
++                    return () -> {
++                    };
++                })
++                .build();
++
++        try {
++            context.startSubmission();
++            assertTrue(ran.await(1, TimeUnit.SECONDS));
++            assertTrue(threadName.get().startsWith("faststats-submitter"));
++        } finally {
++            context.shutdown();
++        }
++    }
++
+     @Test
+     public void buildHookReceivesConsentBuilder() {
+         final var required = new java.util.concurrent.atomic.AtomicBoolean();

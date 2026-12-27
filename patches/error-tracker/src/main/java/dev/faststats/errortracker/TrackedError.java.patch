@@ -1,0 +1,29 @@
+--- a/error-tracker/src/main/java/dev/faststats/errortracker/TrackedError.java
++++ b/error-tracker/src/main/java/dev/faststats/errortracker/TrackedError.java
+@@ -1,7 +1,6 @@
+ package dev.faststats.errortracker;
+ 
+-import dev.faststats.*;
+-
++import dev.faststats.Attributes;
+ import org.jetbrains.annotations.Contract;
+ import org.jspecify.annotations.Nullable;
+ 
+@@ -10,7 +9,7 @@ import org.jspecify.annotations.Nullable;
+  *
+  * @since 0.24.0
+  */
+-public sealed interface TrackedError permits SimpleTrackedError {
++public interface TrackedError {
+     /**
+      * Returns a snapshot of the tracked error.
+      *
+@@ -28,7 +27,7 @@ public sealed interface TrackedError permits SimpleTrackedError {
+      *
+      * @since 0.30.0
+      */
+-    sealed interface ThrowableSnapshot permits SimpleTrackedError.SimpleThrowableSnapshot {
++    interface ThrowableSnapshot {
+         /**
+          * Returns the throwable class.
+          *

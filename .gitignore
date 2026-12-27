@@ -115,6 +115,9 @@ run/
 
 # Generated module sources (populated by `gitfile sync`, never committed)
 core/src/
+attributes/src/
+error-tracker/src/main/
+feature-flag/src/main/
 config/src/
 bukkit/src/
 bungeecord/src/
